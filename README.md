@@ -37,6 +37,15 @@ It ships with:
   APTOS competition metric), and a confusion-matrix plot
 - Unit tests and GitHub Actions CI
 
+## Screenshots
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/gui_no_dr.png" width="340" alt="GUI: healthy retina classified as No DR"><br><sub>Healthy retina: <b>No DR</b> (99 %)</sub></td>
+    <td align="center"><img src="docs/gui_moderate.png" width="340" alt="GUI: retina with exudates classified as Moderate"><br><sub>Visible exudates: <b>Moderate</b> (77 %)</sub></td>
+  </tr>
+</table>
+
 ## Pipeline
 
 ```mermaid
@@ -69,7 +78,7 @@ flowchart LR
 ## Dataset
 
 The project uses the **[APTOS 2019 Blindness Detection](https://www.kaggle.com/competitions/aptos2019-blindness-detection)**
-images, resized to 224×224 ([Kaggle: *Diabetic Retinopathy 224x224 Gaussian-filtered / colored images*](https://www.kaggle.com/datasets/sovitrath/diabetic-retinopathy-224x224-2019-data)).
+images, resized to 224×224 ([Kaggle: *Diabetic Retinopathy 224x224 (2019 Data)*](https://www.kaggle.com/datasets/sovitrath/diabetic-retinopathy-224x224-2019-data)).
 
 | Class            | Images |
 |------------------|-------:|
