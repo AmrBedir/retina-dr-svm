@@ -1,0 +1,28 @@
+# Dataset (download separately, see README)
+data/
+*.zip
+
+# Trained models (published as GitHub Release assets)
+models/
+*.joblib
+
+# Old prototype files kept locally
+archive/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+env/
+build/
+dist/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

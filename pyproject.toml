@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "retina-dr"
+version = "1.0.0"
+description = "Diabetic retinopathy grading from fundus images with HOG features and an SVM"
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Amr Bedir" }]
+requires-python = ">=3.9"
+dependencies = [
+    "numpy>=1.24",
+    "opencv-python>=4.8",
+    "scikit-image>=0.21",
+    "scikit-learn>=1.3",
+    "joblib>=1.3",
+    "tqdm>=4.65",
+    "Pillow>=10.0",
+    "matplotlib>=3.7",
+]
+keywords = ["computer-vision", "medical-imaging", "diabetic-retinopathy", "svm", "hog", "scikit-learn"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Topic :: Scientific/Engineering :: Image Recognition",
+    "Topic :: Scientific/Engineering :: Medical Science Apps.",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7", "ruff>=0.4"]
+
+[project.scripts]
+retina-train = "retina_dr.train:main"
+retina-predict = "retina_dr.predict:main"
+retina-gui = "retina_dr.gui:main"
+
+[tool.setuptools]
+packages = ["retina_dr"]
+
+[tool.ruff]
+line-length = 120
+extend-exclude = ["archive", "data"]
+target-version = "py39"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

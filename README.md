@@ -1,0 +1,199 @@
+<div align="center">
+
+# 👁️ Diabetic Retinopathy Grading with HOG + SVM
+
+**Classical computer-vision pipeline that grades retinal fundus images into the 5 stages of diabetic retinopathy.**
+
+![Python](https://img.shields.io/badge/python-3.9%2B-blue?logo=python&logoColor=white)
+![scikit-learn](https://img.shields.io/badge/scikit--learn-SVM-F7931E?logo=scikitlearn&logoColor=white)
+![OpenCV](https://img.shields.io/badge/OpenCV-4.x-5C3EE8?logo=opencv&logoColor=white)
+[![CI](https://github.com/AmrBedir/retina-dr-svm/actions/workflows/ci.yml/badge.svg)](https://github.com/AmrBedir/retina-dr-svm/actions/workflows/ci.yml)
+![License](https://img.shields.io/badge/license-MIT-green)
+
+</div>
+
+---
+
+## Overview
+
+Diabetic retinopathy (DR) is a leading cause of preventable blindness. This project grades fundus
+photographs on the international clinical DR scale using hand-crafted features and a support vector
+machine. No deep learning is involved, so it is fast, light, and easy to read from end to end.
+
+| Grade | Class            |
+|:-----:|------------------|
+| 0     | No DR            |
+| 1     | Mild             |
+| 2     | Moderate         |
+| 3     | Severe           |
+| 4     | Proliferative DR |
+
+It ships with:
+
+- **Training CLI** with optional hyper-parameter search (`GridSearchCV`, 5-fold stratified CV)
+- **Prediction CLI** with per-class probabilities and JSON output
+- **Desktop GUI** (Tkinter) showing the predicted grade and a confidence bar for each class
+- **Evaluation reports**: accuracy, balanced accuracy, macro-F1, **quadratic weighted kappa** (the
+  APTOS competition metric), and a confusion-matrix plot
+- Unit tests and GitHub Actions CI
+
+## Pipeline
+
+```mermaid
+flowchart LR
+    A[Fundus image] --> B[Resize 224×224]
+    B --> C[Green channel + CLAHE]
+    B --> D[HSV colour histogram]
+    C --> E[HOG descriptor]
+    E --> F[Concatenate]
+    D --> F
+    F --> G[StandardScaler]
+    G --> H[PCA · whitening]
+    H --> I[RBF SVM · balanced classes]
+    I --> J[DR grade + probabilities]
+```
+
+**Design choices**
+
+- **Green channel + CLAHE**: in fundus photography, vessels, microaneurysms and haemorrhages show the
+  most contrast in the green channel. CLAHE evens out the uneven illumination across the retina.
+- **HOG** captures local edge and texture structure such as vessels, exudates and lesions.
+- **Colour histogram** (HSV, with the black border masked out) adds global colour cues such as
+  yellowish hard exudates.
+- **PCA whitening** cuts thousands of HOG dimensions down to a compact space. That speeds up the SVM
+  and keeps the saved model small.
+- **`class_weight="balanced"`** counters the heavy class imbalance (≈49 % of images are *No DR*).
+- The whole preprocessing configuration is **stored inside the model file**, so inference always uses
+  exactly the settings the model was trained with.
+
+## Dataset
+
+The project uses the **[APTOS 2019 Blindness Detection](https://www.kaggle.com/competitions/aptos2019-blindness-detection)**
+images, resized to 224×224 ([Kaggle: *Diabetic Retinopathy 224x224 Gaussian-filtered / colored images*](https://www.kaggle.com/datasets/sovitrath/diabetic-retinopathy-224x224-2019-data)).
+
+| Class            | Images |
+|------------------|-------:|
+| No DR            | 1,805  |
+| Mild             |   370  |
+| Moderate         |   999  |
+| Severe           |   193  |
+| Proliferative DR |   295  |
+| **Total**        | **3,662** |
+
+The dataset is **not included** in this repository. Download it and arrange it like this:
+
+```
+data/
+└── colored_images/
+    ├── No_DR/
+    ├── Mild/
+    ├── Moderate/
+    ├── Severe/
+    └── Proliferate_DR/
+```
+
+## Installation
+
+```bash
+git clone https://github.com/AmrBedir/retina-dr-svm.git
+cd retina-dr-svm
+python -m venv .venv
+# Windows: .venv\Scripts\activate   |   Linux/macOS: source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+Or install it as a package with console commands:
+
+```bash
+pip install -e ".[dev]"
+```
+
+## Usage
+
+### 1. Train
+
+```bash
+python -m retina_dr.train                 # default hyper-parameters
+python -m retina_dr.train --tune          # grid-search PCA size, C and gamma
+python -m retina_dr.train --data-dir path/to/colored_images --C 10 --pca 0.95
+```
+
+This writes:
+
+- `models/retina_svm.joblib`: the fitted pipeline, feature config and metrics
+- `reports/metrics.json`: all evaluation metrics on the held-out 20 % test split
+- `reports/confusion_matrix.png`
+
+### 2. Predict from the command line
+
+```bash
+python -m retina_dr.predict image1.png image2.png
+# image1.png: Moderate (grade 2, confidence 71.4%)
+
+python -m retina_dr.predict image1.png --json
+```
+
+### 3. Desktop GUI
+
+```bash
+python -m retina_dr.gui
+```
+
+Pick a fundus image to see the predicted grade and the probability of each class.
+
+### Use from Python
+
+```python
+from retina_dr.model import RetinaClassifier
+
+clf = RetinaClassifier("models/retina_svm.joblib")
+print(clf.predict_path("data/colored_images/Moderate/000c1434d8d7.png"))
+# {'label': 2, 'class_name': 'Moderate', 'confidence': 0.71, 'probabilities': {...}}
+```
+
+## Project structure
+
+```
+.
+├── retina_dr/
+│   ├── config.py        # paths, class mapping, feature parameters
+│   ├── features.py      # preprocessing, HOG and colour features
+│   ├── data.py          # dataset discovery and parallel feature extraction
+│   ├── model.py         # pipeline definition, save/load, RetinaClassifier
+│   ├── train.py         # training and evaluation CLI
+│   ├── predict.py       # prediction CLI
+│   └── gui.py           # Tkinter desktop app
+├── tests/               # pytest unit tests
+├── .github/workflows/   # CI (lint + tests)
+├── requirements.txt
+├── pyproject.toml
+└── LICENSE
+```
+
+## Running tests
+
+```bash
+pip install -e ".[dev]"
+ruff check .
+pytest
+```
+
+## Future work
+
+- Fundus-specific preprocessing (Ben Graham's Gaussian-blur subtraction, circular crop)
+- More texture descriptors (LBP, Gabor filters) and feature fusion
+- Treating grading as an ordinal regression problem
+- A comparison against a CNN baseline (e.g. EfficientNet transfer learning)
+
+## ⚠️ Disclaimer
+
+This project is for **research and educational purposes only**. It is **not** a medical device and
+must not be used for clinical diagnosis.
+
+## License
+
+Released under the [MIT License](LICENSE). The APTOS 2019 dataset is subject to its own terms on Kaggle.
+
+## Author
+
+**Amr Bedir**: [GitHub @AmrBedir](https://github.com/AmrBedir)
