@@ -92,6 +92,36 @@ data/
     └── Proliferate_DR/
 ```
 
+## Results
+
+Evaluated on a stratified **20 % hold-out test set** (733 images) with the default settings
+(`python -m retina_dr.train`):
+
+| Metric | Score |
+|---|---:|
+| Accuracy | **73.3 %** |
+| Quadratic weighted kappa | **0.674** |
+| Macro F1 | 0.459 |
+| Balanced accuracy | 0.446 |
+
+| Class | Precision | Recall | F1 | Support |
+|---|---:|---:|---:|---:|
+| No DR | 0.83 | 0.97 | 0.90 | 361 |
+| Mild | 0.42 | 0.22 | 0.29 | 74 |
+| Moderate | 0.62 | 0.80 | 0.70 | 200 |
+| Severe | 0.71 | 0.13 | 0.22 | 39 |
+| Proliferative DR | 0.54 | 0.12 | 0.19 | 59 |
+
+<p align="center"><img src="reports/confusion_matrix.png" width="520" alt="Confusion matrix"></p>
+
+The model separates healthy from diseased retinas well (No DR recall 97 %). The rare severe grades
+are still hard for hand-crafted features: they are often predicted as *Moderate*. That is the expected
+ceiling of a HOG + SVM baseline, and it is where `--tune` or a CNN would help most.
+
+**Pre-trained model:** download `retina_svm.joblib` from the
+[latest release](https://github.com/AmrBedir/retina-dr-svm/releases/latest) and place it in `models/`
+to use the CLI and GUI without training.
+
 ## Installation
 
 ```bash
